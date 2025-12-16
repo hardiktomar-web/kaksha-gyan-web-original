@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <!--
+    Kaksha Gyan - Single File Website (~1000 lines)
+    Audience: SSC aspirants for History & Geography
+    Handle: @kakshagyan99 (YouTube)
+    Notes:
+    - Pure HTML/CSS/JS in one file
+    - Fast, responsive, accessible
+    - Includes a big "Open Channel" button
+    - Rich content placeholders for History & Geography
+    - Dark/Light theme toggle
+    - Animated hero, course cards, syllabus, resources, FAQ, contact
+    - Simple search, filters, progress tracker (localStorage)
+  -->
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Kaksha Gyan | SSC History & Geography | High-quality notes, PYQs, maps, and strategy. Learn smart. Prepare better." />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Kaksha Gyan — SSC History & Geography</title>
+
+  <style>
+    /* -----------------------------
+       Base reset and variables
+    ------------------------------ */
+    :root {
+      --bg: #0b1020;
+      --bg-2: #0f172a;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --text: #e5e7eb;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --primary: #38bdf8; /* sky */
+      --primary-2: #22d3ee; /* cyan */
+      --accent: #a78bfa; /* purple */
+      --success: #34d399; /* green */
+      --warning: #f59e0b; /* amber */
+      --danger: #ef4444; /* red */
+
+      --ring: rgba(56, 189, 248, 0.35);
+      --card: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.03));
+      --glass: rgba(255,255,255,0.06);
+
+      --radius-s: 10px;
+      --radius-m: 16px;
+      --radius-l: 24px;
+
+      --shadow-1: 0 10px 25px rgba(0,0,0,0.25);
+      --shadow-2: 0 20px 45px rgba(0,0,0,0.35);
+
+      --max: 1200px;
+    }
+    
+
+    /* Light mode variables */
+    :root.light {
+      --bg: #f8fafc;
+      --bg-2: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #1f2937;
+      --muted: #475569;
+      --card: linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.03));
+      --glass: rgba(0,0,0,0.04);
+      --ring: rgba(2, 132, 199, 0.35);
+    }
+
+    /* Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 80% -20%, #1f2937 0%, var(--bg) 40%), var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+    button { font: inherit; cursor: pointer; }
+
+    /* Layout container */
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: saturate(1.35) blur(10px);
+      background: linear-gradient(180deg, rgba(15,23,42,0.85), rgba(15,23,42,0.65));
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(50% 50% at 50% 50%, var(--primary) 0%, var(--accent) 60%, transparent 100%);
+      box-shadow: 0 6px 24px rgba(56,189,248,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .brand-logo::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: conic-gradient(from 180deg at 50% 50%, rgba(255,255,255,0.1), rgba(255,255,255,0));
+      mix-blend-mode: overlay;
+    }
+    .brand-text {
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav-links {
+      display: none;
+    }
+    @media (min-width: 900px) {
+      .nav-links {
+        display: flex; align-items: center; gap: 18px;
+      }
+    }
+    .nav-link {
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: var(--text-2);
+    }
+    .nav-link:hover {
+      background: var(--glass);
+      color: var(--text);
+    }
+
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-1);
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-2);
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--primary), var(--primary-2));
+      color: #0c1020;
+      border: none;
+      font-weight: 700;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--text);
+    }
+
+    /* Hero section */
+    .hero {
+      position: relative;
+      padding: 60px 0 40px;
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    @media (min-width: 980px) {
+      .hero-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: center;
+      }
+    }
+    .hero-title {
+      font-size: clamp(28px, 3.8vw, 48px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+    }
+    .hero-title em {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-style: normal;
+    }
+    .hero-desc {
+      color: var(--text-2);
+      font-size: 17px;
+      margin-top: 14px;
+    }
+    .hero-actions { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-meta { margin-top: 14px; display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-l);
+      background: var(--card);
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: var(--shadow-2);
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      right: -30px; top: -30px;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(100px 100px at 30% 30%, rgba(56,189,248,0.35), transparent 60%);
+      filter: blur(10px);
+    }
+    .stat {
+      display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center;
+      padding: 14px; border-radius: 16px; background: var(--glass);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .stat .num { font-weight: 800; font-size: 22px; }
+    .stat .cap { color: var(--muted); font-size: 12px; }
+
+    /* Section heading */
+    .section {
+      padding: 40px 0;
+    }
+    .section-header {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-weight: 800; letter-spacing: -0.4px;
+      font-size: clamp(22px, 3.2vw, 32px);
+    }
+    .section-desc {
+      color: var(--text-2);
+      font-size: 16px;
+    }
+
+    /* Cards grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .card {
+      border-radius: var(--radius-m);
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: var(--shadow-1);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    .card-head {
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(56,189,248,0.08), rgba(56,189,248,0.0));
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .card-title { font-weight: 700; font-size: 18px; letter-spacing: -0.2px; }
+    .card-body { padding: 16px; color: var(--text-2); font-size: 14px; }
+    .card-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .tag {
+      font-size: 12px; padding: 6px 10px; border-radius: 999px;
+      background: var(--glass); border: 1px solid rgba(255,255,255,0.10);
+    }
+    .card-foot {
+      padding: 14px 16px; display: flex; gap: 10px; justify-content: space-between; align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.04));
+    }
+    .card-btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.10);
+      background: var(--surface); color: var(--text);
+    }
+    .card-btn:hover { background: var(--glass); }
+
+    /* Syllabus & resources */
+    .two-col {
+      display: grid; grid-template-columns: 1fr; gap: 16px;
+    }
+    @media (min-width: 900px) {
+      .two-col { grid-template-columns: 1.15fr 0.85fr; }
+    }
+    .box {
+      border-radius: var(--radius-m);
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: var(--shadow-1);
+      padding: 16px;
+    }
+    .box h4 {
+      margin: 0 0 10px 0; font-size: 18px; font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .list {
+      display: grid; gap: 10px; margin-top: 8px;
+    }
+    .list-item {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px;
+      padding: 10px; border-radius: 12px; background: var(--glass);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .pill {
+      font-size: 12px; padding: 4px 8px; border-radius: 999px; background: var(--surface-2);
+      color: var(--text-2); border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    /* FAQ */
+    .faq {
+      display: grid; gap: 12px;
+    }
+    .faq-item {
+      border-radius: var(--radius-m);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--card);
+    }
+    .faq-q {
+      padding: 14px 16px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer;
+    }
+    .faq-a {
+      padding: 14px 16px;
+      color: var(--text-2);
+      display: none;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .faq-item.open .faq-a { display: block; }
+
+    /* Footer */
+    .footer {
+      padding: 26px 0 50px;
+      margin-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(56,189,248,0.06), rgba(56,189,248,0.00));
+    }
+    .foot-grid {
+      display: grid; grid-template-columns: 1fr; gap: 20px;
+    }
+    @media (min-width: 900px) {
+      .foot-grid { grid-template-columns: 1.2fr 0.8fr; }
+    }
+    .foot-note { color: var(--muted); font-size: 14px; }
+
+    /* Search & filter bar */
+    .toolbar {
+      display: grid; grid-template-columns: 1fr auto auto; gap: 10px;
+      background: var(--glass); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-m);
+      padding: 10px;
+    }
+    .input {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+      width: 100%;
+      transition: box-shadow .2s ease, border-color .2s ease;
+    }
+    .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 6px var(--ring);
+    }
+    .select {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    /* Progress tracker */
+    .progress {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+      background: var(--glass); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-m); padding: 12px;
+    }
+    .bar {
+      width: 100%; height: 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .bar > span {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--success), var(--primary));
+      transition: width .25s ease;
+    }
+    .progress small { color: var(--muted); }
+
+    /* Util */
+    .muted { color: var(--muted); }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .v-gap { margin-top: 12px; }
+    .hr {
+      height: 1px; background: rgba(255,255,255,0.08); border: none; margin: 16px 0;
+    }
+
+    /* Theme toggle */
+    .toggle {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Button - massive CTA */
+    .cta {
+      display: grid; gap: 10px; justify-items: start;
+    }
+    .cta .big {
+      padding: 14px 20px; font-weight: 800; letter-spacing: 0.4px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      color: #0b1020;
+      box-shadow: 0 12px 32px rgba(56,189,248,0.35);
+    }
+    .cta .big:hover { transform: translateY(-1px); }
+
+    /* Small helpers for content formatting */
+    .kbd {
+      padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);
+      background: var(--surface-2);
+      font-size: 12px; color: var(--text-2);
+    }
+    .note {
+      padding: 10px; border-left: 3px solid var(--primary);
+      background: var(--glass); border-radius: 8px;
+      color: var(--text-2);
+    }
+
+    /* Animations */
+    @keyframes floaty {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+      100% { transform: translateY(0px); }
+    }
+    .floaty { animation: floaty 5s ease-in-out infinite; }
+
+    /* Accessibility media queries */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Telegram Button -->
+
+
+  <!-- Navigation -->
+  <header class="nav" aria-label="Primary">
+    <div class="container nav-inner">
+      <div class="brand" aria-label="Kaksha Gyan brand">
+        <div class="brand-logo" aria-hidden="true"></div>
+        <div>
+          <div class="brand-text">Kaksha Gyan</div>
+          <div class="brand-sub">SSC History & Geography</div>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a class="nav-link" href="#home">Home</a>
+        <a class="nav-link" href="#history">History</a>
+        <a class="nav-link" href="#geography">Geography</a>
+        <a class="nav-link" href="#syllabus">Syllabus</a>
+        <a class="nav-link" href="#resources">Resources</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+        <a class="nav-link" href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="toggle" aria-pressed="false" aria-label="Toggle theme">
+          <span>Theme</span>
+          <span class="kbd">L/D</span>
+        </button>
+        <a href="https://www.youtube.com/@kakshagyan99" class="btn btn-primary" target="_blank" rel="noopener" aria-label="Open Kaksha Gyan channel">
+          Open channel
+        </a>
+      </div>
+    </div>
+  </header>
+<div class="v-gap cta" style="display:flex; justify-content:center; gap:16px; flex-wrap:wrap;">
+  <!-- YouTube Button -->
+  <button style="
+    padding: 12px 18px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 700;
+    background: linear-gradient(90deg,#ff0000,#cc0000);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(255,0,0,0.35);
+  "
+  onclick="window.open('https://www.youtube.com/@kakshagyan99','_blank','noopener')">
+   CLICK TO OPEN ▶️ YouTube
+  </button>
+
+  <!-- Telegram Button -->
+  <button style="
+    padding: 12px 18px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 700;
+    background: linear-gradient(90deg,#38bdf8,#22d3ee);
+    color: #0b1020;
+    box-shadow: 0 6px 20px rgba(56,189,248,0.35);
+  "
+  onclick="window.open('https://t.me/manishtomar07','_blank','noopener')">
+   CLICK TO OPEN 📩 Telegram
+  </button>
+</div>
+
+<!-- Handle text centered below -->
+<div style="text-align:center; margin-top:8px;">
+  <H1 class="muted">NAME: @kakshagyan99</H1 >
+</div>
+
+<section id="home" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <h1 class="hero-title">
+          सीखिए SSC का <em>History</em> और <em>Geography</em> — साफ, सटीक, और परीक्षा-केंद्रित।
+        </h1>
+        <p class="hero-desc">
+          Kaksha Gyan आपके लिए तैयार है: शॉर्ट नोट्स, PYQs, मैप्स, टाइमलाइन और माइंडमैप्स। smart revision + exam strategies के साथ हर विषय को समझें।
+        </p>
+        <div class="hero-actions">
+          <a href="https://www.youtube.com/@kakshagyan99" target="_blank" rel="noopener" class="btn btn-primary" aria-label="Visit YouTube @kakshagyan99">
+            Visit @kakshagyan99
+          </a>
+          <a href="#syllabus" class="btn btn-outline">View syllabus</a>
+          <a href="#resources" class="btn">Quick resources</a>
+        </div>
+        <div class="hero-meta">
+          <span>Daily study planner</span>
+          <span>PYQ tracker</span>
+          <span>Hindi-first content</span>
+        </div>
+        <div class="v-gap cta">
+          <button class="big" onclick="openChannel()" aria-label="Open Kaksha Gyan YouTube channel">
+            Open channel now
+          </button>
+          <small class="muted">Handle: @kakshagyan99</small>
+        </div>
+      </div>
+
+      <div class="hero-card floaty" role="group" aria-label="Highlights">
+        <div class="grid" style="grid-template-columns: repeat(2,1fr); gap:12px;">
+          <div class="stat">
+            <div class="num">History</div>
+            <div class="cap">Modern + Medieval + Ancient</div>
+            <div class="pill">PYQ-heavy</div>
+          </div>
+          <div class="stat">
+            <div class="num">Geography</div>
+            <div class="cap">India + World + Mapping</div>
+            <div class="pill">Visual-first</div>
+          </div>
+          <div class="stat">
+            <div class="num">Strategy</div>
+            <div class="cap">Smart revision cycles</div>
+            <div class="pill">30/60/90</div>
+          </div>
+          <div class="stat">
+            <div class="num">Practice</div>
+            <div class="cap">Topic-wise tests</div>
+            <div class="pill">Time-bound</div>
+          </div>
+        </div>
+        <hr class="hr" />
+        <div class="progress" aria-label="Syllabus progress">
+          <div class="bar" aria-hidden="true"><span id="progressBar" style="width: 0%;"></span></div>
+          <div>
+            <small>Progress:</small>
+            <small id="progressText" class="muted">0%</small>
+          </div>
+        </div>
+        <div class="note v-gap">
+          Pro tip: अपनी weak list बनाइए — हर topic के बाद एक line लिखें: “क्या भूलता हूँ?” उसी पर micro-revision करें।
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- Toolbar -->
+    <section class="section">
+      <div class="container">
+        <div class="toolbar" role="search">
+          <input id="searchInput" class="input" type="search" placeholder="Search topics, e.g., Revolt 1857, Monsoon, Gupta..." aria-label="Search topics" />
+          <select id="subjectFilter" class="select" aria-label="Filter subject">
+            <option value="all">All</option>
+            <option value="history">History</option>
+            <option value="geography">Geography</option>
+          </select>
+          <button id="clearFilters" class="btn">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- History cards -->
+    <section id="history" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">History essentials for SSC</h2>
+          <p class="section-desc">Ancient, Medieval, Modern—exam-relevant micro-notes, timelines, PYQs, and traps to avoid.</p>
+        </div>
+
+        <div id="historyGrid" class="grid">
+          <!-- Card: Ancient India -->
+          <article class="card topic" data-subject="history" data-title="Ancient India Vedic & Mahajanapadas">
+            <div class="card-head">
+              <div class="card-title">Ancient India — Vedic & Mahajanapadas</div>
+              <div class="card-tags">
+                <span class="tag">Rigvedic vs Later Vedic</span>
+                <span class="tag">16 Mahajanapadas</span>
+                <span class="tag">Jain & Buddhist councils</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Economy, polity, society, rituals, councils & texts.</span>
+                  <span class="pill">PYQ</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Rigvedic rivers vs later Vedic geography confusion.</span>
+                  <span class="pill">Map</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Mahajanapadas capitals—memorize with mnemonics.</span>
+                  <span class="pill">Memo</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Ancient-Vedic')">Mark done</button>
+              <small class="muted">Target: 2 hours</small>
+            </div>
+          </article>
+
+          <!-- Card: Mauryan -->
+          <article class="card topic" data-subject="history" data-title="Mauryan Empire Ashoka edicts administration">
+            <div class="card-head">
+              <div class="card-title">Mauryan Empire — Ashoka & Administration</div>
+              <div class="card-tags">
+                <span class="tag">Rock & Pillar edicts</span>
+                <span class="tag">Arthashastra</span>
+                <span class="tag">Provincial setup</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Dhamma, Kalinga war impact, edict locations.</span>
+                  <span class="pill">Map</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Edict type confusion (Rock vs Pillar) in PYQs.</span>
+                  <span class="pill">PYQ</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Administration hierarchy and spy network.</span>
+                  <span class="pill">Key</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Mauryan')">Mark done</button>
+              <small class="muted">Target: 3 hours</small>
+            </div>
+          </article>
+
+          <!-- Card: Gupta -->
+          <article class="card topic" data-subject="history" data-title="Gupta age golden age literature science">
+            <div class="card-head">
+              <div class="card-title">Gupta Age — Golden Age Highlights</div>
+              <div class="card-tags">
+                <span class="tag">Kalidasa</span>
+                <span class="tag">Aryabhata</span>
+                <span class="tag">Coins & Art</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Literature, science, administration, land grants.</span>
+                  <span class="pill">PYQ</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Gupta vs Mauryan features—clear contrasts.</span>
+                  <span class="pill">Compare</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Coinage & title-based memory hacks.</span>
+                  <span class="pill">Memo</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Gupta')">Mark done</button>
+              <small class="muted">Target: 2 hours</small>
+            </div>
+          </article>
+
+          <!-- Card: Medieval -->
+          <article class="card topic" data-subject="history" data-title="Delhi Sultanate administration architecture">
+            <div class="card-head">
+              <div class="card-title">Medieval — Delhi Sultanate & Administration</div>
+              <div class="card-tags">
+                <span class="tag">Iqta system</span>
+                <span class="tag">Architecture</span>
+                <span class="tag">Important reforms</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Balban vs Alauddin reforms, market control.</span>
+                  <span class="pill">Key</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Dynasties & sequence mix-ups.</span>
+                  <span class="pill">Timeline</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Architecture identifiers (arches, domes, styles).</span>
+                  <span class="pill">Art</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Medieval-DS')">Mark done</button>
+              <small class="muted">Target: 2 hours</small>
+            </div>
+          </article>
+
+          <!-- Card: Mughal -->
+          <article class="card topic" data-subject="history" data-title="Mughal administration mansabdari revenue">
+            <div class="card-head">
+              <div class="card-title">Mughal — Mansabdari & Revenue</div>
+              <div class="card-tags">
+                <span class="tag">Mansabs</span>
+                <span class="tag">Zabt</span>
+                <span class="tag">Jahagir & Shahjahan</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Rank structure & revenue mechanisms.</span>
+                  <span class="pill">PYQ</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Titles & jagir assignments confusion.</span>
+                  <span class="pill">Memo</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Art & culture identifiers.</span>
+                  <span class="pill">Art</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Mughal')">Mark done</button>
+              <small class="muted">Target: 2 hours</small>
+            </div>
+          </article>
+
+          <!-- Card: Modern Freedom -->
+          <article class="card topic" data-subject="history" data-title="Modern India Freedom struggle timeline">
+            <div class="card-head">
+              <div class="card-title">Modern India — Freedom Struggle Timeline</div>
+              <div class="card-tags">
+                <span class="tag">1857 revolt</span>
+                <span class="tag">Congress sessions</span>
+                <span class="tag">Acts & reforms</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Movements: Swadeshi, Non-cooperation, Civil Disobedience.</span>
+                  <span class="pill">Timeline</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Congress session host/city/year mix-ups.</span>
+                  <span class="pill">Memo</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Important Acts—features & year grid.</span>
+                  <span class="pill">PYQ</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Modern-Timeline')">Mark done</button>
+              <small class="muted">Target: 3 hours</small>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Geography cards -->
+    <section id="geography" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Geography essentials for SSC</h2>
+          <p class="section-desc">Indian & World geography—physiography, climate, rivers, agriculture, industry, and mapping techniques.</p>
+        </div>
+
+        <div id="geoGrid" class="grid">
+          <!-- Card: Physical -->
+          <article class="card topic" data-subject="geography" data-title="India physiography Himalayas plains plateau">
+            <div class="card-head">
+              <div class="card-title">India — Physiography</div>
+              <div class="card-tags">
+                <span class="tag">Himalayas</span>
+                <span class="tag">Northern Plains</span>
+                <span class="tag">Peninsular Plateau</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Ranges, passes, rivers’ origin, sedimentation.</span>
+                  <span class="pill">Map</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Lesser vs Greater Himalayas feature confusion.</span>
+                  <span class="pill">Compare</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Plateau divisions & mineral belts.</span>
+                  <span class="pill">Key</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Physiography')">Mark done</button>
+              <small class="muted">Target: 2 hours</small>
+            </div>
+          </article>
+
+          <!-- Card: Climate -->
+          <article class="card topic" data-subject="geography" data-title="Monsoon climate factors rainfall patterns">
+            <div class="card-head">
+              <div class="card-title">Climate — Monsoon & Rainfall</div>
+              <div class="card-tags">
+                <span class="tag">Factors</span>
+                <span class="tag">Jet streams</span>
+                <span class="tag">Rainfall regions</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Onset, retreat, ITCZ, El Niño/La Niña basics.</span>
+                  <span class="pill">Map</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Western Disturbances vs Monsoon depressions.</span>
+                  <span class="pill">Compare</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Rainfall scale—coastal vs interior patterns.</span>
+                  <span class="pill">PYQ</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Climate')">Mark done</button>
+              <small class="muted">Target: 2 hours</small>
+            </div>
+          </article>
+
+          <!-- Card: Rivers -->
+          <article class="card topic" data-subject="geography" data-title="Rivers Ganga Brahmaputra Indus Peninsular">
+            <div class="card-head">
+              <div class="card-title">Rivers — Ganga, Brahmaputra, Peninsular Systems</div>
+              <div class="card-tags">
+                <span class="tag">Deltas</span>
+                <span class="tag">Estuaries</span>
+                <span class="tag">Tributaries</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Origin, course, major projects & dams.</span>
+                  <span class="pill">Map</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Left/right bank tributaries mix-ups.</span>
+                  <span class="pill">Memo</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Delta vs estuary identification.</span>
+                  <span class="pill">Compare</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Rivers')">Mark done</button>
+              <small class="muted">Target: 2 hours</small>
+            </div>
+          </article>
+
+          <!-- Card: Agriculture -->
+          <article class="card topic" data-subject="geography" data-title="Agriculture cropping seasons irrigation">
+            <div class="card-head">
+              <div class="card-title">Agriculture — Crops & Seasons</div>
+              <div class="card-tags">
+                <span class="tag">Kharif</span>
+                <span class="tag">Rabi</span>
+                <span class="tag">Zaid</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Climate requirements, major states, irrigation methods.</span>
+                  <span class="pill">PYQ</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Crop-climate matching errors.</span>
+                  <span class="pill">Memo</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Input intensity & soil mapping.</span>
+                  <span class="pill">Map</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Agriculture')">Mark done</button>
+              <small class="muted">Target: 2 hours</small>
+            </div>
+          </article>
+
+          <!-- Card: Industry -->
+          <article class="card topic" data-subject="geography" data-title="Industry iron steel textiles ports">
+            <div class="card-head">
+              <div class="card-title">Industry — Iron & Steel, Textiles, Ports</div>
+              <div class="card-tags">
+                <span class="tag">Factors</span>
+                <span class="tag">Distribution</span>
+                <span class="tag">Transport</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Location factors: raw materials, power, markets.</span>
+                  <span class="pill">PYQ</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Port specialization memorization gaps.</span>
+                  <span class="pill">Memo</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Freight corridors & clusters.</span>
+                  <span class="pill">Map</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('Industry')">Mark done</button>
+              <small class="muted">Target: 2 hours</small>
+            </div>
+          </article>
+
+          <!-- Card: World mapping -->
+          <article class="card topic" data-subject="geography" data-title="World mapping latitude longitude time zones">
+            <div class="card-head">
+              <div class="card-title">World Mapping — Lat/Long & Time Zones</div>
+              <div class="card-tags">
+                <span class="tag">Latitude</span>
+                <span class="tag">Longitude</span>
+                <span class="tag">Time zones</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="list">
+                <li class="list-item">
+                  <span><strong>Focus:</strong> Grids, great circles, equator vs tropics.</span>
+                  <span class="pill">Map</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Trap:</strong> Daylight saving vs standard time confusion.</span>
+                  <span class="pill">Compare</span>
+                </li>
+                <li class="list-item">
+                  <span><strong>Note:</strong> Prime Meridian & international date line kinks.</span>
+                  <span class="pill">Key</span>
+                </li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <button class="card-btn" onclick="markDone('World-Mapping')">Mark done</button>
+              <small class="muted">Target: 2 hours</small>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Syllabus & Resources -->
+    <section id="syllabus" class="section">
+      <div class="container two-col">
+        <div class="box">
+          <h3 class="section-title">Structured syllabus</h3>
+          <h4>History syllabus</h4>
+          <ul class="list">
+            <li class="list-item"><span><strong>Ancient:</strong> Prehistory, Vedic, Mahajanapadas, Mauryan, Gupta</span><span class="pill">5 units</span></li>
+            <li class="list-item"><span><strong>Medieval:</strong> Sultanate, Mughal, regional states, culture</span><span class="pill">4 units</span></li>
+            <li class="list-item"><span><strong>Modern:</strong> 1757–1947 events, movements, sessions</span><span class="pill">6 units</span></li>
+          </ul>
+
+          <h4 class="v-gap">Geography syllabus</h4>
+          <ul class="list">
+            <li class="list-item"><span><strong>Physical:</strong> Structure, physiography, drainage</span><span class="pill">3 units</span></li>
+            <li class="list-item"><span><strong>Climate:</strong> Monsoon, winds, rainfall</span><span class="pill">3 units</span></li>
+            <li class="list-item"><span><strong>Human:</strong> Population, agriculture, industry</span><span class="pill">3 units</span></li>
+            <li class="list-item"><span><strong>World:</strong> Mapping & time zones</span><span class="pill">2 units</span></li>
+          </ul>
+
+          <div class="note v-gap">
+            Study cycle: 45-min learn + 15-min recall + 10-min PYQs. Repeat thrice. Weekly full-map test for geography.
+          </div>
+        </div>
+
+        <div id="resources" class="box">
+          <h3 class="section-title">Quick resources</h3>
+          <div class="list">
+            <div class="list-item">
+              <span><strong>PYQ sets (SSC CGL/CHSL):</strong> Topic-wise practice with time tags.</span>
+              <span class="pill">Practice</span>
+            </div>
+            <div class="list-item">
+              <span><strong>Notes:</strong> One-pagers for each chapter + mnemonic cards.</span>
+              <span class="pill">Download</span>
+            </div>
+            <div class="list-item">
+              <span><strong>Maps:</strong> Blank + labeled for rivers, ranges, ports.</span>
+              <span class="pill">Map</span>
+            </div>
+            <div class="list-item">
+              <span><strong>Short videos:</strong> Rapid revision clips for last 7 days.</span>
+              <span class="pill">Revise</span>
+            </div>
+          </div>
+
+          <div class="v-gap cta">
+            <a href="https://www.youtube.com/@kakshagyan99" target="_blank" rel="noopener" class="btn btn-primary">Open Kaksha Gyan channel</a>
+            <small class="muted">All videos organized in playlists.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Frequently asked questions</h2>
+          <p class="section-desc">Your common doubts answered—timelines, revision strategy, and scoring tips.</p>
+        </div>
+
+        <div class="faq">
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              <span>History vs Geography—पहले किसे पढ़ें?</span>
+              <span class="kbd">Open</span>
+            </div>
+            <div class="faq-a">
+              अगर mapping में कमजोर हैं तो Geography से शुरू करें क्योंकि visual memory जल्दी set होती है। History में Modern + Ancient alternate रखें ताकि boredom न हो। Weekly दोनों subjects के PYQs दीजिए ताकि recall stable रहे।
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              <span>Revision cycles कैसे रखें?</span>
+              <span class="kbd">Open</span>
+            </div>
+            <div class="faq-a">
+              1st cycle: next day quick recall; 2nd cycle: 3 days बाद PYQ-only; 3rd cycle: 7 days बाद full test। Maps हर weekend। Micro-notes में “confusions” लिखें—वही real revision topics हैं।
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">
+              <span>PYQs में सबसे common traps?</span>
+              <span class="kbd">Open</span>
+            </div>
+            <div class="faq-a">
+              History में years & session hosts, Geography में tributaries & rainfall patterns। Confusable pairs की list बनाकर 10-min daily revise करें। Exam में ऐसे traps high-yield होते हैं।
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section">
+      <div class="container two-col">
+        <div class="box">
+          <h3 class="section-title">Stay connected</h3>
+          <p class="section-desc">Updates, mini-tests, and schedules—channel पर सब कुछ neatly organized.</p>
+          <div class="v-gap cta">
+            <a href="https://www.youtube.com/@kakshagyan99" target="_blank" rel="noopener" class="btn btn-primary" aria-label="Open channel">Open channel</a>
+            <button class="btn" onclick="subscribePrompt()">Get reminders</button>
+          </div>
+          <hr class="hr" />
+          <div class="row">
+            <span class="pill">Hindi-first</span>
+            <span class="pill">Exam-focused</span>
+            <span class="pill">Community Q&A</span>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3 class="section-title">Quick message</h3>
+          <form id="contactForm" onsubmit="return handleContact(event)" aria-label="Contact form">
+            <div class="list">
+              <label class="list-item">
+                <span><strong>Name</strong></span>
+                <input class="input" name="name" type="text" placeholder="Your name" required />
+              </label>
+              <label class="list-item">
+                <span><strong>Email</strong></span>
+                <input class="input" name="email" type="email" placeholder="name@example.com" required />
+              </label>
+              <label class="list-item">
+                <span><strong>Message</strong></span>
+                <textarea class="input" name="message" rows="3" placeholder="Your question or feedback..." required></textarea>
+              </label>
+            </div>
+            <div class="v-gap">
+              <button class="btn btn-primary" type="submit">Send</button>
+              <small id="contactStatus" class="muted" role="status" aria-live="polite"></small>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container foot-grid">
+      <div>
+        <div class="brand row">
+          <div class="brand-logo" aria-hidden="true"></div>
+          <div>
+            <div class="brand-text">Kaksha Gyan</div>
+            <div class="brand-sub">SSC History & Geography</div>
+          </div>
+        </div>
+        <p class="foot-note v-gap">
+          Learning feels different when it’s simple, visual, and honest. Keep your confusions in front of you—that’s where marks hide.
+        </p>
+        <div class="v-gap cta">
+          <a href="https://www.youtube.com/@kakshagyan99" class="btn btn-primary" target="_blank" rel="noopener">Open channel</a>
+          <button class="btn" onclick="scrollToTop()">Back to top</button>
+        </div>
+      </div>
+      <div>
+        <div class="box">
+          <h4>Keys to score more</h4>
+          <ul class="list">
+            <li class="list-item"><span><strong>Always map:</strong> Rivers, ranges, ports, industries.</span><span class="pill">Daily</span></li>
+            <li class="list-item"><span><strong>Timeline grid:</strong> 10 events you mix up—lock them.</span><span class="pill">Memo</span></li>
+            <li class="list-item"><span><strong>Confusable pairs:</strong> Your personal “trap list”.</span><span class="pill">PYQ</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // -----------------------------
+    // Simple state & utilities
+    // -----------------------------
+    const CHANNEL_URL = "https://www.youtube.com/@kakshagyan99";
+
+    function openChannel() {
+      window.open(CHANNEL_URL, "_blank", "noopener");
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Theme toggling with localStorage
+    const themeToggle = document.getElementById("themeToggle");
+    function applyTheme(theme) {
+      if (theme === "light") {
+        document.documentElement.classList.add("light");
+        themeToggle.setAttribute("aria-pressed", "true");
+      } else {
+        document.documentElement.classList.remove("light");
+        themeToggle.setAttribute("aria-pressed", "false");
+      }
+    }
+    const savedTheme = localStorage.getItem("kg-theme") || "dark";
+    applyTheme(savedTheme);
+    themeToggle.addEventListener("click", () => {
+      const isLight = document.documentElement.classList.toggle("light");
+      const theme = isLight ? "light" : "dark";
+      localStorage.setItem("kg-theme", theme);
+      themeToggle.setAttribute("aria-pressed", String(isLight));
+    });
+
+    // FAQ toggle
+    function toggleFaq(el) {
+      const item = el.closest(".faq-item");
+      const open = item.classList.toggle("open");
+      el.querySelector(".kbd").textContent = open ? "Close" : "Open";
+    }
+
+    // Contact form (demo only)
+    function handleContact(e) {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        message: form.message.value.trim(),
+      };
+      const status = document.getElementById("contactStatus");
+      status.textContent = "Thanks! We’ll get back within 24–48 hours.";
+      form.reset();
+      return false;
+    }
+
+    // Search & filter
+    const searchInput = document.getElementById("searchInput");
+    const subjectFilter = document.getElementById("subjectFilter");
+    const clearFilters = document.getElementById("clearFilters");
+
+    function filterTopics() {
+      const query = searchInput.value.toLowerCase().trim();
+      const subject = subjectFilter.value;
+      const topics = document.querySelectorAll(".topic");
+      topics.forEach(card => {
+        const title = (card.dataset.title || "").toLowerCase();
+        const sub = card.dataset.subject;
+        const matchQuery = !query || title.includes(query);
+        const matchSubject = subject === "all" || sub === subject;
+        card.style.display = matchQuery && matchSubject ? "" : "none";
+      });
+    }
+
+    searchInput.addEventListener("input", filterTopics);
+    subjectFilter.addEventListener("change", filterTopics);
+    clearFilters.addEventListener("click", () => {
+      searchInput.value = "";
+      subjectFilter.value = "all";
+      filterTopics();
+    });
+
+    // Progress tracker
+    const COMPLETED_KEY = "kg-completed-topics";
+    const BAR = document.getElementById("progressBar");
+    const TXT = document.getElementById("progressText");
+
+    function getCompleted() {
+      try {
+        return JSON.parse(localStorage.getItem(COMPLETED_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+    function setCompleted(arr) {
+      localStorage.setItem(COMPLETED_KEY, JSON.stringify(arr));
+    }
+    function updateProgress() {
+      const total = document.querySelectorAll(".topic").length;
+      const done = getCompleted().length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      BAR.style.width = pct + "%";
+      TXT.textContent = pct + "%";
+    }
+    function markDone(id) {
+      const set = new Set(getCompleted());
+      set.add(id);
+      setCompleted([...set]);
+      updateProgress();
+      flashCard(id);
+    }
+    function flashCard(id) {
+      const cards = document.querySelectorAll(".topic");
+      cards.forEach(c => {
+        const h = c.querySelector(".card-head");
+        if (id && h && (c.innerHTML.includes(id) || c.dataset.title.toLowerCase().includes(id.toLowerCase()))) {
+          h.style.boxShadow = "0 0 0 8px var(--ring)";
+          setTimeout(() => h.style.boxShadow = "", 800);
+        }
+      });
+    }
+    updateProgress();
+
+    // Subscribe prompt (demo)
+    function subscribePrompt() {
+      alert("Open channel and tap Subscribe to get updates: " + CHANNEL_URL);
+    }
+
+    // Keyboard accessibility: quick jump
+    document.addEventListener("keydown", (e) => {
+      // Press "/" to focus search
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey) {
+        const activeTag = document.activeElement?.tagName?.toLowerCase();
+        if (activeTag !== "input" && activeTag !== "textarea") {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      }
+      // Press "g" then "h" to go History, "g" then "g" to Geography
+      // Simple two-key chord with timeout
+    });
+
+    // Simple chord system
+    let chordTimer = null;
+    let chordKey = null;
+    document.addEventListener("keypress", (e) => {
+      const key = e.key.toLowerCase();
+      clearTimeout(chordTimer);
+      if (!chordKey) {
+        chordKey = key;
+        chordTimer = setTimeout(() => chordKey = null, 600);
+        return;
+      }
+      if (chordKey === "g" && key === "h") {
+        location.hash = "#history";
+      } else if (chordKey === "g" && key === "g") {
+        location.hash = "#geography";
+      }
+      chordKey = null;
+    });
+
+    // Focus outlines improvement for mouse vs keyboard
+    (function manageFocusRing() {
+      const root = document.documentElement;
+      function setFocusVisible(flag) {
+        root.style.setProperty("--focus-visible", flag ? "1" : "0");
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") setFocusVisible(true);
+      });
+      document.addEventListener("mousedown", () => setFocusVisible(false));
+    })();
+
+    // Smooth hash scroll
+    (function smoothHashScroll() {
+      function scrollIfHash() {
+        if (location.hash) {
+          const el = document.querySelector(location.hash);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+      window.addEventListener("hashchange", scrollIfHash);
+      window.addEventListener("load", scrollIfHash);
+    })();
+
+    // Accessibility: announce filter changes
+    (function liveRegion() {
+      const region = document.createElement("div");
+      region.setAttribute("role", "status");
+      region.setAttribute("aria-live", "polite");
+      region.style.position = "absolute";
+      region.style.left = "-9999px";
+      region.style.top = "auto";
+      region.style.width = "1px";
+      region.style.height = "1px";
+      region.style.overflow = "hidden";
+      document.body.appendChild(region);
+
+      function announce(msg) {
+        region.textContent = msg;
+      }
+      searchInput.addEventListener("input", () => {
+        announce("Search updated: " + searchInput.value);
+      });
+      subjectFilter.addEventListener("change", () => {
+        announce("Filter changed to " + subjectFilter.value);
+      });
+    })();
+  </script>
+  <!-- Contact -->
+<section id="contact" class="section">
+  <div class="container two-col">
+    <div class="box">
+      <h3 class="section-title">Stay connected</h3>
+      <p class="section-desc">Updates, mini-tests, and schedules—channel पर सब कुछ neatly organized.</p>
+      <div class="v-gap cta">
+        <a href="https://www.youtube.com/@kakshagyan99" target="_blank" rel="noopener" class="btn btn-primary" aria-label="Open channel">Open channel</a>
+        <button class="btn" onclick="subscribePrompt()">Get reminders</button>
+      </div>
+
+      <!-- Telegram Box -->
+      <div style="
+        border: 2px solid #38bdf8;
+        border-radius: 12px;
+        padding: 16px;
+        background: linear-gradient(90deg,#38bdf8,#22d3ee);
+        color: #0b1020;
+        font-weight: 700;
+        text-align: center;
+        cursor: pointer;
+        max-width: 300px;
+        margin: 20px auto;
+        box-shadow: 0 6px 20px rgba(56,189,248,0.35);
+      "
+      onclick="window.open('https://t.me/manishtomar07','_blank','noopener')">
+        📩 Join on Telegram
+      </div>
+
+      <hr class="hr" />
+      <div class="row">
+        <span class="pill">Hindi-first</span>
+        <span class="pill">Exam-focused</span>
+        <span class="pill">Community Q&A</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3 class="section-title">Quick message</h3>
+      <!-- keep your contact form here -->
+    </div>
+  </div>
+</section>
+
+
+</body>
+</html>
